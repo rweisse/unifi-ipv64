@@ -41,3 +41,13 @@ Assistant installation.
 
 See [unifi_ipv64/DOCS.md](unifi_ipv64/DOCS.md) for the full documentation,
 including how the update logic works and troubleshooting hints.
+
+## Disclaimer
+
+This project is an independent, unofficial third-party app. It is not
+affiliated with, endorsed by, or supported by Ubiquiti Inc. or by ipv64.net
+(Prox IT UG (haftungsbeschränkt)).
+
+"UniFi", "Ubiquiti", "ipv64" and related names are trademarks or service
+marks of their respective owners. They are used here only to describe
+compatibility, and their use does not imply any endorsement.
