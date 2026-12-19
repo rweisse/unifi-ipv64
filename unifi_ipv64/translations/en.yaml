@@ -10,16 +10,12 @@ configuration:
     description: >-
       API key of the UniFi router. Create it in the UniFi OS console under
       Settings > Control Plane > Integrations.
-  IPv64_SUBDOMAIN:
-    name: ipv64.net subdomain
-    description: >-
-      Your own subdomain at ipv64.net, without the .ipv64.net suffix. For
-      example "myhome" for myhome.ipv64.net.
   IPv64_KEY:
     name: ipv64.net update key
     description: >-
-      Update key (token) of the ipv64.net domain. You can find it in the
-      ipv64.net dashboard for the domain.
+      Update key (domain or record token) of the ipv64.net domain. You can
+      find it in the ipv64.net dashboard for the domain. The key determines
+      which domain is updated, so no domain name is needed.
   IPv4_ENABLED:
     name: Update IPv4
     description: Enable the update of the IPv4 address (A record).

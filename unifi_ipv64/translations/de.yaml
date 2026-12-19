@@ -10,16 +10,13 @@ configuration:
     description: >-
       API-Schlüssel des UniFi-Routers. Er wird in der UniFi-OS-Konsole unter
       Einstellungen > Control Plane > Integrationen erstellt.
-  IPv64_SUBDOMAIN:
-    name: ipv64.net-Subdomain
-    description: >-
-      Die eigene Subdomain bei ipv64.net, ohne den Zusatz .ipv64.net. Zum
-      Beispiel "myhome" für myhome.ipv64.net.
   IPv64_KEY:
     name: ipv64.net Update-Schlüssel
     description: >-
-      Update-Schlüssel (Token) der ipv64.net-Domain. Er ist im ipv64.net-
-      Dashboard bei der Domain hinterlegt.
+      Update-Schlüssel (Domain- oder Record-Token) der ipv64.net-Domain. Er
+      ist im ipv64.net-Dashboard bei der Domain hinterlegt. Der Schlüssel
+      bestimmt, welche Domain aktualisiert wird, daher ist kein Domainname
+      nötig.
   IPv4_ENABLED:
     name: IPv4 aktualisieren
     description: Aktiviert die Aktualisierung der IPv4-Adresse (A-Record).

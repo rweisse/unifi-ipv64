@@ -10,6 +10,7 @@ address of a UniFi router.
 
 - Reads the public IPv4 and IPv6 address directly from the UniFi router API.
 - Updates ipv64.net only when an address has changed.
+- The ipv64.net update key selects the domain (no subdomain needed).
 - Caches the last synchronized addresses across restarts.
 - Separate switches for IPv4 and IPv6 updates.
 - Configurable check interval in minutes.
@@ -31,8 +32,7 @@ Assistant installation.
 | --- | --- |
 | `UNIFI_HOSTNAME` | Hostname or IP address of the UniFi router. |
 | `UNIFI_KEY` | API key of the UniFi router. |
-| `IPv64_SUBDOMAIN` | Your ipv64.net subdomain, without `.ipv64.net`. |
-| `IPv64_KEY` | Update key of the ipv64.net domain. |
+| `IPv64_KEY` | Update key of the ipv64.net domain (the key determines the domain). |
 | `IPv4_ENABLED` | Enable IPv4 updates. |
 | `IPv6_ENABLED` | Enable IPv6 updates. |
 | `INTERVAL` | Minutes between two checks. |

@@ -29,8 +29,7 @@ SSH app). The app then shows up in the app store under **Local apps**.
 | --- | --- | --- | --- |
 | `UNIFI_HOSTNAME` | yes | – | Hostname or IP address of the UniFi router, optionally with a port, for example `192.168.1.1` or `192.168.1.1:443`. A leading `http://` or `https://` is removed automatically. |
 | `UNIFI_KEY` | yes | – | API key of the UniFi router. Create it in the UniFi OS console under **Settings** > **Control Plane** > **Integrations**. |
-| `IPv64_SUBDOMAIN` | yes | – | Your own subdomain, without the `.ipv64.net` suffix. For `myhome.ipv64.net` enter `myhome`. |
-| `IPv64_KEY` | yes | – | Update key (token) of the ipv64.net domain, found in the ipv64.net dashboard. |
+| `IPv64_KEY` | yes | – | Update key (domain or record token) of the ipv64.net domain, found in the ipv64.net dashboard. The key determines the domain, so no domain name is configured. |
 | `IPv4_ENABLED` | yes | `true` | Update the IPv4 address (A record). |
 | `IPv6_ENABLED` | yes | `true` | Update the IPv6 address (AAAA record). |
 | `INTERVAL` | yes | `5` | Minutes between two checks, from 1 to 1440. |
@@ -58,9 +57,13 @@ The update variant depends on the enabled address families:
 
 | Enabled | Request |
 | --- | --- |
-| IPv4 and IPv6 | `https://ipv64.net/nic/update?key=[IPv64_KEY]&domain=[IPv64_SUBDOMAIN].IPV64.NET&ip=[IPv4]&ip6=[IPv6]` |
-| IPv4 only | `https://ipv64.net/nic/update?key=[IPv64_KEY]&domain=[IPv64_SUBDOMAIN].IPV64.NET&ip=[IPv4]` |
-| IPv6 only | `https://ipv64.net/nic/update?key=[IPv64_KEY]&domain=[IPv64_SUBDOMAIN].IPV64.NET&ip6=[IPv6]` |
+| IPv4 and IPv6 | `https://ipv64.net/nic/update?key=[IPv64_KEY]&ip=[IPv4]&ip6=[IPv6]` |
+| IPv4 only | `https://ipv64.net/nic/update?key=[IPv64_KEY]&ip=[IPv4]` |
+| IPv6 only | `https://ipv64.net/nic/update?key=[IPv64_KEY]&ip6=[IPv6]` |
+
+The `domain` parameter is intentionally not sent: the ipv64.net update key
+already belongs to exactly one domain (domain key) or one record (record
+token), and ipv64.net updates that target automatically.
 
 The addresses of the last successful update are stored in `/data/state.json`
 inside the app. They are loaded again after a restart, so the app knows the
@@ -72,6 +75,9 @@ to ipv64.net once.
 
 ### Notes
 
+- The ipv64.net update key must be a domain key or a record token. An account
+  update token cannot be used, because it requires the `domain` parameter,
+  which this app does not send.
 - The UniFi API is queried with the site name `default`. If your UniFi console
   uses a different site name, the request returns no WAN information.
 - The ipv64.net update API allows at most 3 requests within 10 seconds and has
@@ -104,7 +110,14 @@ Enable at least one of the two switches in the app configuration.
 
 ### ipv64.net update fails
 
-- Check `IPv64_SUBDOMAIN` (without `.ipv64.net`) and `IPv64_KEY`.
-- HTTP 401 means the update key is wrong, HTTP 429 means you hit a rate limit
-  (at most 3 requests in 10 seconds, plus the daily account limit).
-- The app log shows the status returned by ipv64.net (`good`, `nochg`, ...).
+- The app log shows the HTTP status and the answer of ipv64.net, for example
+  `{"info":"nohost","status":"404 Not Found"}`.
+- `badauth` / HTTP 401: the update key is wrong, incomplete (32 characters,
+  case-sensitive) or the account/domain is deactivated.
+- `nohost` / HTTP 404: the key does not belong to a domain or record, for
+  example because it is an account update token or a key from another account.
+  Use the domain key shown in the ipv64.net dashboard.
+- `abuse` / HTTP 429: you hit a rate limit (at most 3 requests in 10 seconds,
+  plus the daily account limit).
+- If no usable IP address is reported by the router, the app updates only the
+  address family that is available and logs a warning.

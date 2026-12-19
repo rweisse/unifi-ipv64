@@ -16,7 +16,6 @@ readonly IPV64_UPDATE_URL="https://ipv64.net/nic/update"
 unifi_hostname=""
 unifi_verify_ssl="false"
 unifi_key=""
-ipv64_subdomain=""
 ipv64_key=""
 ipv4_enabled="false"
 ipv6_enabled="false"
@@ -133,7 +132,6 @@ extract_ipv6() {
 load_options() {
     unifi_hostname=$(bashio::config 'UNIFI_HOSTNAME')
     unifi_key=$(bashio::config 'UNIFI_KEY')
-    ipv64_subdomain=$(bashio::config 'IPv64_SUBDOMAIN')
     ipv64_key=$(bashio::config 'IPv64_KEY')
     interval_minutes=$(bashio::config 'INTERVAL')
 
@@ -162,22 +160,11 @@ load_options() {
     unifi_hostname="${unifi_hostname#https://}"
     unifi_hostname="${unifi_hostname%/}"
 
-    # Normalize the ipv64 subdomain: it is the label in front of .IPV64.NET
-    ipv64_subdomain=$(trim "${ipv64_subdomain}")
-    ipv64_subdomain="${ipv64_subdomain,,}"
-    ipv64_subdomain="${ipv64_subdomain%.}"
-    if [[ "${ipv64_subdomain}" == *.ipv64.net ]]; then
-        ipv64_subdomain="${ipv64_subdomain%.ipv64.net}"
-    fi
-
     if [[ -z "${unifi_hostname}" ]]; then
         fail "The option UNIFI_HOSTNAME must not be empty."
     fi
     if [[ -z "${unifi_key}" ]]; then
         fail "The option UNIFI_KEY must not be empty."
-    fi
-    if [[ -z "${ipv64_subdomain}" ]]; then
-        fail "The option IPv64_SUBDOMAIN must not be empty."
     fi
     if [[ -z "${ipv64_key}" ]]; then
         fail "The option IPv64_KEY must not be empty."
@@ -299,20 +286,20 @@ fetch_unifi_addresses() {
 # Send the update request to ipv64.net
 # ------------------------------------------------------------------------------
 update_ipv64() {
-    local domain="${ipv64_subdomain}.IPV64.NET"
     local send_ipv4="${1}"
     local send_ipv6="${2}"
     local response
+    local curl_status=0
     local status
+    local info
     local -a curl_options=(
         --get
         --silent
         --show-error
-        --fail
+        --fail-with-body
         --location
         --max-time 30
         --data-urlencode "key=${ipv64_key}"
-        --data-urlencode "domain=${domain}"
     )
 
     if [[ "${send_ipv4}" == "true" ]]; then
@@ -323,13 +310,17 @@ update_ipv64() {
     fi
 
     bashio::log.info \
-        "Updating ${domain} on ipv64.net (IPv4: ${send_ipv4}, IPv6: ${send_ipv6})"
+        "Updating ipv64.net (IPv4: ${send_ipv4}, IPv6: ${send_ipv6})"
 
-    if ! response=$(curl "${curl_options[@]}" "${IPV64_UPDATE_URL}"); then
+    response=$(curl "${curl_options[@]}" "${IPV64_UPDATE_URL}" 2>&1) \
+        || curl_status=$?
+
+    if [[ "${curl_status}" -ne 0 ]]; then
         bashio::log.error \
-            "The ipv64.net update request failed."
-        bashio::log.error \
-            "Check IPv64_SUBDOMAIN, IPv64_KEY and the rate limits of ipv64.net."
+            "The ipv64.net update request failed (curl exit code ${curl_status})."
+        if [[ -n "${response}" ]]; then
+            bashio::log.error "ipv64.net response: ${response:0:500}"
+        fi
         return 1
     fi
 
@@ -339,8 +330,14 @@ update_ipv64() {
         | first // empty
     ' <<< "${response}" 2>/dev/null || true)
 
+    info=$(jq -r '.info // empty' <<< "${response}" 2>/dev/null || true)
+
     if [[ -n "${status}" ]]; then
-        bashio::log.info "ipv64.net status: ${status}"
+        if [[ -n "${info}" ]]; then
+            bashio::log.info "ipv64.net status: ${status} (${info})"
+        else
+            bashio::log.info "ipv64.net status: ${status}"
+        fi
     else
         bashio::log.info "ipv64.net response: ${response:0:300}"
     fi
@@ -447,7 +444,8 @@ main() {
     bashio::log.info "Starting UniFI-IPv64"
     bashio::log.info \
         "UniFi router: https://${unifi_hostname} (TLS verification: ${unifi_verify_ssl})"
-    bashio::log.info "ipv64.net domain: ${ipv64_subdomain}.IPV64.NET"
+    bashio::log.info \
+        "ipv64.net update: the domain is determined by the IPv64_KEY"
     bashio::log.info \
         "IPv4 updates: ${ipv4_enabled}, IPv6 updates: ${ipv6_enabled}, interval: ${interval_minutes} minute(s)"
 

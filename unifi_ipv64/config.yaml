@@ -1,6 +1,6 @@
 ---
 name: "UniFI-IPv64"
-version: "0.1.0"
+version: "0.2.0"
 slug: "unifi_ipv64"
 description: "Synchronizes the public IPv4 and IPv6 address of a UniFi router with ipv64.net"
 url: "https://github.com/rweisse/unifi-ipv64"
@@ -20,7 +20,6 @@ options:
 schema:
   UNIFI_HOSTNAME: str
   UNIFI_KEY: password
-  IPv64_SUBDOMAIN: str(1,63)
   IPv64_KEY: password
   IPv4_ENABLED: bool
   IPv6_ENABLED: bool
