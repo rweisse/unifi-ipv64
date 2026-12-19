@@ -1,0 +1,29 @@
+---
+name: "UniFI-IPv64"
+version: "0.1.0"
+slug: "unifi_ipv64"
+description: "Synchronizes the public IPv4 and IPv6 address of a UniFi router with ipv64.net"
+url: "https://github.com/rweisse/unifi-ipv64"
+init: false
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+stage: stable
+options:
+  IPv4_ENABLED: true
+  IPv6_ENABLED: true
+  INTERVAL: 5
+  UNIFI_VERIFY_SSL: false
+  log_level: info
+schema:
+  UNIFI_HOSTNAME: str
+  UNIFI_KEY: password
+  IPv64_SUBDOMAIN: str(1,63)
+  IPv64_KEY: password
+  IPv4_ENABLED: bool
+  IPv6_ENABLED: bool
+  INTERVAL: int(1,1440)
+  UNIFI_VERIFY_SSL: bool
+  log_level: list(trace|debug|info|notice|warning|error|fatal)

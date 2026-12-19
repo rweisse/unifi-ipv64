@@ -1,0 +1,42 @@
+---
+configuration:
+  UNIFI_HOSTNAME:
+    name: UniFi-Router
+    description: >-
+      Hostname oder IP-Adresse des UniFi-Routers, zum Beispiel 192.168.1.1.
+      Bei Bedarf kann ein Port ergänzt werden, zum Beispiel 192.168.1.1:443.
+  UNIFI_KEY:
+    name: UniFi API-Schlüssel
+    description: >-
+      API-Schlüssel des UniFi-Routers. Er wird in der UniFi-OS-Konsole unter
+      Einstellungen > Control Plane > Integrationen erstellt.
+  IPv64_SUBDOMAIN:
+    name: ipv64.net-Subdomain
+    description: >-
+      Die eigene Subdomain bei ipv64.net, ohne den Zusatz .ipv64.net. Zum
+      Beispiel "myhome" für myhome.ipv64.net.
+  IPv64_KEY:
+    name: ipv64.net Update-Schlüssel
+    description: >-
+      Update-Schlüssel (Token) der ipv64.net-Domain. Er ist im ipv64.net-
+      Dashboard bei der Domain hinterlegt.
+  IPv4_ENABLED:
+    name: IPv4 aktualisieren
+    description: Aktiviert die Aktualisierung der IPv4-Adresse (A-Record).
+  IPv6_ENABLED:
+    name: IPv6 aktualisieren
+    description: Aktiviert die Aktualisierung der IPv6-Adresse (AAAA-Record).
+  INTERVAL:
+    name: Intervall (Minuten)
+    description: >-
+      Anzahl der Minuten zwischen zwei Abfragen der öffentlichen Adressen.
+      Eine Aktualisierung erfolgt nur, wenn sich eine Adresse geändert hat.
+  UNIFI_VERIFY_SSL:
+    name: UniFi-TLS-Zertifikat prüfen
+    description: >-
+      Nur aktivieren, wenn der UniFi-Router ein Zertifikat verwendet, dem der
+      Container vertraut. Die meisten Router nutzen ein selbstsigniertes
+      Zertifikat, daher ist diese Option standardmäßig deaktiviert.
+  log_level:
+    name: Log-Level
+    description: Detailgrad der Ausgaben im App-Protokoll.

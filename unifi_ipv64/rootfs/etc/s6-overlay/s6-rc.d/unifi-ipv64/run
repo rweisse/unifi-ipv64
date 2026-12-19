@@ -1,0 +1,10 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# UniFI-IPv64
+# Runs the synchronization script
+# ==============================================================================
+
+bashio::log.info "Starting the UniFI-IPv64 service..."
+
+exec /usr/bin/unifi-ipv64.sh
